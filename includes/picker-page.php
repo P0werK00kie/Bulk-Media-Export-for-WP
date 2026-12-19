@@ -115,7 +115,9 @@ function bme_render_picker_page() {
 
 add_action( 'wp_ajax_bme_get_media_items', 'bme_ajax_get_media_items' );
 function bme_ajax_get_media_items() {
-	check_ajax_referer( 'bme_picker_ajax', 'nonce', false );
+	if ( ! check_ajax_referer( 'bme_picker_ajax', 'nonce', false ) ) {
+		wp_send_json_error( array( 'message' => __( 'Security check failed. Please reload the page and try again.', 'bulk-media-export' ) ), 403 );
+	}
 
 	if ( ! current_user_can( 'upload_files' ) ) {
 		wp_send_json_error( array( 'message' => __( 'Permission denied.', 'bulk-media-export' ) ), 403 );
