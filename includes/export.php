@@ -60,7 +60,7 @@ function bme_download_zip() {
 		}
 
 		$name = bme_unique_filename_in_list( $used_names, basename( $file ) );
-		$used_names[] = $name;
+		$used_names[ strtolower( $name ) ] = true;
 
 		$zip->addFile( $file, $name );
 		$added++;
@@ -84,10 +84,14 @@ function bme_download_zip() {
 }
 
 /**
- * Small helper: build a unique filename within a ZIP given names already used.
+ * Keep the original spelling but avoid collisions on case-insensitive filesystems.
+ *
+ * @param array $used_names Lowercase ZIP filenames keyed to true.
+ * @param string $filename Original filename.
+ * @return string
  */
 function bme_unique_filename_in_list( $used_names, $filename ) {
-	if ( ! in_array( $filename, $used_names, true ) ) {
+	if ( ! isset( $used_names[ strtolower( $filename ) ] ) ) {
 		return $filename;
 	}
 
@@ -98,7 +102,7 @@ function bme_unique_filename_in_list( $used_names, $filename ) {
 	do {
 		$candidate = $ext ? "{$base}-{$i}.{$ext}" : "{$base}-{$i}";
 		$i++;
-	} while ( in_array( $candidate, $used_names, true ) );
+	} while ( isset( $used_names[ strtolower( $candidate ) ] ) );
 
 	return $candidate;
 }
